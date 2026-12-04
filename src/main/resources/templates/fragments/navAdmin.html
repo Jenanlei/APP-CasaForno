@@ -1,0 +1,37 @@
+<nav th:fragment="navbar" class="navbar admin-nav">
+            <div class="container">
+                <a class="navbar-brand brand-mark" th:href="@{/admin}">CASA <span>FORNO</span>
+                    <small class="admin-tag">admin</small></a>
+                <div class="d-flex align-items-center gap-2">
+                <div class="dropdown">
+                    <button type="button" class="admin-chip" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="admin-avatar" id="chipAvatar">A</span>
+                        <span class="text-start d-none d-sm-block">
+                            <span class="admin-usuario-nombre" id="chipNombre">Administrador</span>
+                            <span class="admin-usuario-rol">Administrador</span>
+                        </span>
+                        <i class="bi bi-chevron-down small"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end admin-sesion-menu">
+                        <p class="admin-sesion-titulo">Sesión</p>
+                        <div class="admin-usuario">
+                            <span class="admin-avatar" id="menuAvatar">A</span>
+                            <span>
+                                <span class="admin-usuario-nombre" id="menuNombre">Administrador</span>
+                                <span class="admin-usuario-rol">Administrador</span>
+                            </span>
+                        </div>
+                        <hr class="dropdown-divider">
+                        <a class="dropdown-item" th:href="@{/rol}"><i class="bi bi-arrow-left-right me-2"></i>Cambiar rol</a>
+                        <form th:action="@{/logout}" method="post" id="formLogout" class="m-0">
+                            <button type="submit" class="dropdown-item" id="btnLogout"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <button type="button" class="admin-btn-menu d-lg-none" data-bs-toggle="collapse"
+                    data-bs-target="#adminMenu" aria-controls="adminMenu" aria-expanded="false"
+                    aria-label="Abrir menú"><i class="bi bi-list"></i></button>
+                </div>
+            </div>
+        </nav>

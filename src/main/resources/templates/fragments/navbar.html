@@ -1,0 +1,155 @@
+<nav th:fragment="navegación" class="navbar navbar-expand-lg sticky-top" id="mainNav">
+    <div class="container">
+      <button class="btn-sidebar-toggle me-2 rounded-circle d-inline-flex align-items-center justify-content-center"
+        type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarLocal" aria-controls="sidebarLocal"
+        aria-label="Abrir información del local">
+        <i class="bi bi-house-door-fill"></i>
+      </button>
+      <a class="navbar-brand brand-mark" th:href="${clienteView} ? @{/cliente/index} : @{/}">CASA <span>FORNO</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link active" aria-current="page" th:href="${clienteView} ? @{/cliente/index} : @{/index}">Inicio</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" th:href="${clienteView} ? @{/cliente/index#carta} : @{/#carta}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Carta
+            </a>
+            <ul class="dropdown-menu" id="cartaDropdownMenu">
+              <li><a class="dropdown-item" th:href="${clienteView} ? @{/cliente/categoria(cat='pizzas')} : @{/categoria(cat='pizzas')}">Pizzas artesanales</a></li>
+              <li><a class="dropdown-item" th:href="${clienteView} ? @{/cliente/categoria(cat='bebidas')} : @{/categoria(cat='bebidas')}">Bebidas &amp; cervezas</a></li>
+              <li><a class="dropdown-item" th:href="${clienteView} ? @{/cliente/categoria(cat='piqueos')} : @{/categoria(cat='piqueos')}">Piqueos y complementos</a></li>
+            </ul>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" th:href="${clienteView} ? @{/cliente/categoria(cat='bebidas')} : @{/categoria(cat='bebidas')}">Bebidas</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" th:href="${clienteView} ? @{/cliente/index#nosotros} : @{/#nosotros}">Nosotros</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" th:href="${clienteView} ? @{/cliente/index#reservas} : @{/#reservas}">Reservar</a>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          <a class="btn btn-outline-warning" th:if="${clienteView}" th:href="@{/cliente/pedidos}" role="button">
+            <i class="bi bi-receipt me-1"></i>Mis pedidos
+          </a>
+          <button class="btn btn-forno position-relative" type="button" data-bs-toggle="offcanvas"
+            data-bs-target="#carritoOffcanvas" aria-controls="carritoOffcanvas" aria-label="Abrir carrito">
+            <i class="bi bi-cart3"></i>
+            <span class="ms-1 d-none d-sm-inline">Carrito</span>
+            <span id="carritoInsignia" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+          </button>
+          <a class="btn btn-outline-warning" th:unless="${clienteView}" href="https://wa.me/51949224300" role="button"
+            target="_blank" rel="noopener noreferrer">Contactanos</a>
+        </div>
+      </div>
+    </div>
+
+  </nav>
+
+<div th:fragment="carrito" id="carritoComponents">
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="carritoOffcanvas" aria-labelledby="carritoTitulo">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title h5" id="carritoTitulo"><i class="bi bi-cart3 me-2"></i>Tu carrito</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+      <div id="carritoLineas" class="flex-grow-1" aria-live="polite"></div>
+      <div class="border-top pt-3">
+        <div class="d-flex justify-content-between fw-semibold mb-3">
+          <span>Subtotal de productos</span><span id="carritoSubtotal">S/ 0.00</span>
+        </div>
+        <p class="small text-muted">El delivery tiene una tarifa fija de S/ 2.00 y se suma en el checkout.</p>
+        <button type="button" class="btn btn-forno w-100" id="btnContinuarCompra" disabled>
+          Continuar con la compra
+        </button>
+      </div>
+    </div>
+  </div>
+
+    <div class="modal fade" id="checkoutModal" tabindex="-1" aria-labelledby="checkoutTitulo" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+          <form id="checkoutForm" class="modal-content needs-validation" novalidate>
+            <div class="modal-header">
+              <h2 class="modal-title h5" id="checkoutTitulo">Finalizar pedido</h2>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+              <div id="checkoutError" class="alert alert-danger d-none" role="alert"></div>
+              <div class="mb-3">
+                <label class="form-label" for="checkoutEntrega">Tipo de entrega</label>
+                <select class="form-select" id="checkoutEntrega" required>
+                  <option value="RECOJO">Recojo en el local</option>
+                  <option value="DELIVERY">Delivery (+ S/ 2.00)</option>
+                </select>
+                <div class="invalid-feedback">Selecciona el tipo de entrega.</div>
+              </div>
+              <div class="mb-3 d-none" id="checkoutDireccionWrap">
+                <label class="form-label" for="checkoutDireccion">Dirección de delivery</label>
+                <input class="form-control" id="checkoutDireccion" maxlength="250" autocomplete="street-address">
+                <div class="invalid-feedback">Ingresa la dirección para el delivery.</div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="checkoutTelefono">Teléfono</label>
+                <input class="form-control" id="checkoutTelefono" type="tel" required pattern="9[0-9]{8}"
+                  maxlength="9" inputmode="numeric" autocomplete="tel">
+                <div class="invalid-feedback">Ingresa un celular de 9 dígitos que empiece con 9.</div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="checkoutPago">Método de pago</label>
+                <select class="form-select" id="checkoutPago" required>
+                  <option value="YAPE_PLIN">Yape / Plin</option>
+                  <option value="EFECTIVO">Efectivo</option>
+                </select>
+              </div>
+              <div class="mb-3" id="checkoutCodigoWrap">
+                <label class="form-label" for="checkoutCodigo">Código de operación Yape/Plin</label>
+                <input class="form-control" id="checkoutCodigo" maxlength="100">
+                <div class="form-text">Solicita al local los datos oficiales de pago por
+                  <a href="https://wa.me/51949224300" target="_blank" rel="noopener noreferrer">WhatsApp</a>,
+                  luego comparte el código para que puedan verificarlo.</div>
+                <div class="invalid-feedback">Ingresa el código de operación.</div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="checkoutNota">Nota (opcional)</label>
+                <textarea class="form-control" id="checkoutNota" rows="2" maxlength="500"></textarea>
+              </div>
+              <div class="d-flex justify-content-between border-top pt-3 fw-semibold">
+                <span>Total</span><span id="checkoutTotal">S/ 0.00</span>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Seguir comprando</button>
+              <button type="submit" class="btn btn-forno" id="btnConfirmarPedido">Confirmar pedido</button>
+            </div>
+          </form>
+      </div>
+    </div>
+
+    <div class="modal fade" id="pedidoCreadoModal" tabindex="-1" aria-labelledby="pedidoCreadoTitulo" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title h5" id="pedidoCreadoTitulo">¡Pedido registrado!</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <p id="pedidoCreadoMensaje" class="mb-3"></p>
+            <a id="pedidoWhatsApp" class="btn btn-success w-100" target="_blank" rel="noopener noreferrer">
+              <i class="bi bi-whatsapp me-2"></i>Enviar número de pedido por WhatsApp
+            </a>
+          </div>
+          <div class="modal-footer">
+            <a class="btn btn-outline-secondary" th:href="@{/cliente/pedidos}" th:if="${clienteView}">Ver mis pedidos</a>
+            <button type="button" class="btn btn-forno" data-bs-dismiss="modal">Listo</button>
+          </div>
+        </div>
+      </div>
+  </div>
+</div>
